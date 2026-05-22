@@ -1,0 +1,35 @@
+[package]
+name = "atria-gpu-rs"
+version = "0.1.0"
+authors = ["Joseph R. Quinn <quinn.josephr@protonmail.com>"]
+edition = "2024"
+description = "CUDA-required GPU build of the Ablatio Triadum (ATria) centrality algorithm as a PluMA plugin"
+license = "MIT"
+keywords = ["centrality", "graph", "cuda", "gpu", "pluma"]
+categories = ["science", "algorithms"]
+repository = "https://github.com/quinnjr/atria-gpu-rs"
+readme = "README.md"
+
+# Output a PluMA-loadable shared object. The basename matches PluMA's
+# Rust loader convention (lib<PluginName>Plugin.so), so this builds to
+# libATriaGPUPlugin.so and drops into plugins/ATriaGPU/.
+[lib]
+name = "ATriaGPUPlugin"
+crate-type = ["cdylib", "rlib"]
+
+# Force the underlying atria-rs to be built with the `cuda` feature so
+# that ComputeBackend::Cuda actually does GPU work rather than silently
+# degrading to CPU.
+[dependencies]
+atria-rs = { version = "1.4", features = ["cuda"] }
+pluma-plugin-trait = "1.1.0"
+log = "0.4"
+
+[dev-dependencies]
+env_logger = "0.11"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+
